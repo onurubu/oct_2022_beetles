@@ -3755,131 +3755,128 @@ hist_abund_table_all <- abund_all %>%
   theme(legend.position = "inside", legend.position.inside = c(0.9, 0.8)))
 
 # greek diversity ####
-library(zetadiv)
+# library(zetadiv)
 
-View(bird.spec.fine)
-xy <- bird.spec.fine[, 1:2] # geographic coordinates of sites
-data.spec <- bird.spec.fine[, 3:192] # site-by-species matrix
-View(bird.env.fine)
-data.env <- bird.env.fine[, 3:9] # site-by-environment matrix
+# View(bird.spec.fine)
+# xy <- bird.spec.fine[, 1:2] # geographic coordinates of sites
+# data.spec <- bird.spec.fine[, 3:192] # site-by-species matrix
+# View(bird.env.fine)
+# data.env <- bird.env.fine[, 3:9] # site-by-environment matrix
 
-set.seed(1)
-dev.new(width = 12, height = 4)
-zeta.decline.fine.ex <- Zeta.decline.ex(data.spec, orders = 1:50)
-dev.new(width = 12, height = 4)
-zeta.decline.fine.NON <- Zeta.decline.mc(
-  data.spec,
-  xy,
-  orders = 1:50,
-  NON = TRUE,
-  DIR = FALSE,
-  FPO = NULL
-)
+# set.seed(1)
+# dev.new(width = 12, height = 4)
+# zeta.decline.fine.ex <- Zeta.decline.ex(data.spec, orders = 1:50)
+# dev.new(width = 12, height = 4)
+# zeta.decline.fine.NON <- Zeta.decline.mc(
+#   data.spec,
+#   xy,
+#   orders = 1:50,
+#   NON = TRUE,
+#   DIR = FALSE,
+#   FPO = NULL
+# )
 
+# xx <- data.table::fread("./enso/RONI.ascii.txt") %>%
+#   filter(YR > 1998) %>%
+#   mutate(dd = YR + vecc)
 
-xx <- data.table::fread("./enso/RONI.ascii.txt") %>%
-  filter(YR > 1998) %>%
-  mutate(dd = YR + vecc)
+# p0 <- xx %>%
+#   ggplot(aes(x = dd, y = ANOM))
+# p0 +
+#   geom_area(data = subset(xx, ANOM <= 0), fill = "pink") +
+#   geom_area(data = subset(xx, ANOM >= 0), fill = "lightblue") +
+#   geom_line()
 
-p0 <- xx %>%
-  ggplot(aes(x = dd, y = ANOM))
-p0 +
-  geom_area(data = subset(xx, ANOM <= 0), fill = "pink") +
-  geom_area(data = subset(xx, ANOM >= 0), fill = "lightblue") +
-  geom_line()
+# library(data.table)
+# setorder(xx, dd)
 
-library(data.table)
-setorder(xx, dd)
+# # add a grouping variable
+# # only to keep track of original and interpolated points in this example
+# xx[, g := "orig"]
 
-# add a grouping variable
-# only to keep track of original and interpolated points in this example
-xx[, g := "orig"]
+# xx <- xx %>% select(ANOM, dd)
 
-xx <- xx %>% select(ANOM, dd)
+# # interpolation
+# d2 = xx[, {
+#   ix = .I[c(FALSE, abs(diff(sign(xx$ANOM))) == 2)]
+#   if (length(ix)) {
+#     pred_dd = sapply(ix, function(i) {
+#       approx(ANOM[c(i - 1, i)], dd[c(i - 1, i)], xout = 0)$ANOM
+#     })
+#     rbindlist(
+#       .(.SD, data.table(dd = pred_dd, ANOM = 0)),
+#     )
+#   } else {
+#     .SD
+#   }
+# }]
 
+# ggplot(data = d2, aes(x = dd, y = ANOM))
 
-# interpolation
-d2 = xx[, {
-  ix = .I[c(FALSE, abs(diff(sign(xx$ANOM))) == 2)]
-  if (length(ix)) {
-    pred_dd = sapply(ix, function(i) {
-      approx(ANOM[c(i - 1, i)], dd[c(i - 1, i)], xout = 0)$ANOM
-    })
-    rbindlist(
-      .(.SD, data.table(dd = pred_dd, ANOM = 0)),
-    )
-  } else {
-    .SD
-  }
-}]
+# # Source - https://stackoverflow.com/a/27137211
+# # Posted by Henrik, modified by community. See post 'Timeline' for change history
+# # Retrieved 2026-03-30, License - CC BY-SA 4.0
 
-ggplot(data = d2, aes(x = dd, y = ANOM))
+# # original data
+# d <- data.frame(x = 1:6, y = c(-1, 2, 1, 2, -1, 1))
 
+# d <- xx %>% select(dd, ANOM) %>% rename(x = dd, y = ANOM)
 
-# Source - https://stackoverflow.com/a/27137211
-# Posted by Henrik, modified by community. See post 'Timeline' for change history
-# Retrieved 2026-03-30, License - CC BY-SA 4.0
+# # coerce to data.table
+# library(data.table)
+# setDT(d)
 
-# original data
-d <- data.frame(x = 1:6, y = c(-1, 2, 1, 2, -1, 1))
+# # make sure data is ordered by x
+# setorder(d, x)
 
-d <- xx %>% select(dd, ANOM) %>% rename(x = dd, y = ANOM)
+# # add a grouping variable
+# # only to keep track of original and interpolated points in this example
+# d[, g := "orig"]
 
-# coerce to data.table
-library(data.table)
-setDT(d)
+# # interpolation
+# d2 = d[, {
+#   ix = .I[c(FALSE, abs(diff(sign(d$y))) == 2)]
+#   if (length(ix)) {
+#     pred_x = sapply(ix, function(i) {
+#       approx(x = y[c(i - 1, i)], y = x[c(i - 1, i)], xout = 0)$y
+#     })
+#     rbindlist(.(.SD, data.table(x = pred_x, y = 0, g = "new")))
+#   } else {
+#     .SD
+#   }
+# }]
 
-# make sure data is ordered by x
-setorder(d, x)
+# d2
+# #           x  y  grp
+# # 1  1.000000 -1 orig
+# # 2  2.000000  2 orig
+# # 3  3.000000  1 orig
+# # 4  4.000000  2 orig
+# # 5  5.000000 -1 orig
+# # 6  6.000000  1 orig
+# # 13 1.333333  0  new
+# # 11 4.666667  0  new
+# # 12 5.500000  0  new
+# # Source - https://stackoverflow.com/a/27137211
+# # Posted by Henrik, modified by community. See post 'Timeline' for change history
+# # Retrieved 2026-03-30, License - CC BY-SA 4.0
 
-# add a grouping variable
-# only to keep track of original and interpolated points in this example
-d[, g := "orig"]
-
-# interpolation
-d2 = d[, {
-  ix = .I[c(FALSE, abs(diff(sign(d$y))) == 2)]
-  if (length(ix)) {
-    pred_x = sapply(ix, function(i) {
-      approx(x = y[c(i - 1, i)], y = x[c(i - 1, i)], xout = 0)$y
-    })
-    rbindlist(.(.SD, data.table(x = pred_x, y = 0, g = "new")))
-  } else {
-    .SD
-  }
-}]
-
-d2
-#           x  y  grp
-# 1  1.000000 -1 orig
-# 2  2.000000  2 orig
-# 3  3.000000  1 orig
-# 4  4.000000  2 orig
-# 5  5.000000 -1 orig
-# 6  6.000000  1 orig
-# 13 1.333333  0  new
-# 11 4.666667  0  new
-# 12 5.500000  0  new
-# Source - https://stackoverflow.com/a/27137211
-# Posted by Henrik, modified by community. See post 'Timeline' for change history
-# Retrieved 2026-03-30, License - CC BY-SA 4.0
-
-ggplot(data = d2, aes(x = x, y = y)) +
-  geom_area(data = d2[y <= 0], fill = "blue") +
-  geom_area(data = d2[y >= 0], fill = "red") +
-  # geom_point(aes(color = g), size = 4) +
-  scale_color_manual(values = c("red", "black")) +
-  theme_bw() +
-  scale_y_continuous(name = "3-Month Relative Oceanic Niño Index") +
-  scale_x_continuous(
-    name = "Year",
-    breaks = as.numeric(seq(from = 2000, to = 2025, by = 1))
-  ) +
-  theme(
-    legend.text = element_text(size = 25),
-    legend.title = element_text(size = 25),
-    axis.text = element_text(size = 20),
-    axis.title = element_text(size = 25)
-  ) +
-  geom_line(y = 1, colour = "red") +
-  geom_line(y = -1, colour = "blue")
+# ggplot(data = d2, aes(x = x, y = y)) +
+#   geom_area(data = d2[y <= 0], fill = "blue") +
+#   geom_area(data = d2[y >= 0], fill = "red") +
+#   # geom_point(aes(color = g), size = 4) +
+#   scale_color_manual(values = c("red", "black")) +
+#   theme_bw() +
+#   scale_y_continuous(name = "3-Month Relative Oceanic Niño Index") +
+#   scale_x_continuous(
+#     name = "Year",
+#     breaks = as.numeric(seq(from = 2000, to = 2025, by = 1))
+#   ) +
+#   theme(
+#     legend.text = element_text(size = 25),
+#     legend.title = element_text(size = 25),
+#     axis.text = element_text(size = 20),
+#     axis.title = element_text(size = 25)
+#   ) +
+#   geom_line(y = 1, colour = "red") +
+#   geom_line(y = -1, colour = "blue")
